@@ -1,0 +1,134 @@
+E Com apis as admin
+
+# Admin Features Testing Guide
+
+## 🔥 STEP 1: Create Your First Admin
+
+**POST** `http://localhost:8080/api/users/register-admin`
+```json
+{
+  "name": "Admin User",
+  "email": "admin@example.com",
+  "password": "admin123"
+}
+```
+
+⚠️ **IMPORTANT**: After creating your first admin, add `@PreAuthorize("hasRole('ADMIN')")` back to the `registerAdmin` method in UserController!
+
+---
+
+## 🔐 STEP 2: Login as Admin
+
+**POST** `http://localhost:8080/api/users/login`
+```json
+{
+  "email": "admin@example.com",
+  "password": "admin123"
+}
+```
+
+**Response:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9..."
+}
+```
+
+Copy this token and use it in all admin requests!
+
+---
+
+## 👥 User Management APIs
+
+### Get All Users
+**GET** `http://localhost:8080/api/admin/users`
+- Headers: `Authorization: Bearer YOUR_ADMIN_TOKEN`
+
+### Get User by ID
+**GET** `http://localhost:8080/api/admin/users/1`
+- Headers: `Authorization: Bearer YOUR_ADMIN_TOKEN`
+
+### Search Users
+**GET** `http://localhost:8080/api/admin/users/search?query=john`
+- Headers: `Authorization: Bearer YOUR_ADMIN_TOKEN`
+
+### Update User Role (Promote/Demote)
+**PUT** `http://localhost:8080/api/admin/users/2/role`
+- Headers: `Authorization: Bearer YOUR_ADMIN_TOKEN`
+```json
+{
+  "role": "ADMIN"
+}
+```
+Change to `"USER"` to demote.
+
+### Delete User
+**DELETE** `http://localhost:8080/api/admin/users/2`
+- Headers: `Authorization: Bearer YOUR_ADMIN_TOKEN`
+
+---
+
+## 📊 Dashboard Statistics
+
+**GET** `http://localhost:8080/api/admin/dashboard/stats`
+- Headers: `Authorization: Bearer YOUR_ADMIN_TOKEN`
+
+**Response:**
+```json
+{
+  "totalUsers": 10,
+  "adminCount": 2,
+  "regularUserCount": 8,
+  "timestamp": "2026-01-15T10:30:00.000+00:00"
+}
+```
+
+---
+
+## 👤 Current User Info
+
+**GET** `http://localhost:8080/api/users/me`
+- Headers: `Authorization: Bearer YOUR_TOKEN`
+
+Works for both admin and regular users.
+
+---
+
+## 🧪 Testing Scenarios
+
+### Scenario 1: Create Regular User & Promote to Admin
+1. Register regular user via `/api/users/register`
+2. Login as admin
+3. Use `/api/admin/users/{id}/role` to promote them
+
+### Scenario 2: Test Access Control
+1. Login as regular user
+2. Try accessing `/api/admin/users` → Should get 403 Forbidden
+3. Login as admin
+4. Access same endpoint → Should work
+
+### Scenario 3: Admin Cannot Delete Admin
+1. Login as admin
+2. Try deleting another admin user
+3. Should get error: "Cannot delete admin users"
+
+---
+
+## 🔒 Security Notes
+
+✅ All `/api/admin/*` endpoints require ADMIN role
+✅ Regular users get 403 Forbidden on admin endpoints
+✅ JWT token required for all protected endpoints
+✅ Admins cannot delete other admins (safety check)
+
+---
+
+## 📝 Next Steps
+
+You can expand with:
+- **Audit Logs**: Track admin actions
+- **Bulk Operations**: Delete/update multiple users
+- **User Analytics**: Registration trends, active users
+- **Email Notifications**: Notify users of role changes
+- **Advanced Search**: Filter by role, date, status
+

@@ -1,0 +1,11 @@
+@import "./styles/home.css";
+@import "./styles/base.css";
+@import "./styles/navbar.css";
+@import "./styles/product.css";
+@import "./styles/cart.css";
+@import "./styles/order.css";
+@import "./styles/login.css";
+@import "./styles/register.css";
+@import "./styles/adminorder.css";
+@import "./styles/editproduct.css";
+
