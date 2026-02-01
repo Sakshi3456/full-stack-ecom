@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "../api/authApi";
 import { toast } from "react-toastify";
+import { AuthContext } from "../context/AuthContext";
 
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
+
+  const { login } = useContext(AuthContext); // ✅ ADD THIS
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -17,8 +20,7 @@ const Login = () => {
       const data = await loginUser({ email, password });
 
       // store auth data
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("role", data.role);
+      login(data.token, data.role);
       localStorage.setItem("email", data.email);
       localStorage.setItem("name", data.name);
 
